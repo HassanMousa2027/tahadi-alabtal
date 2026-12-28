@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحدي الأبطال</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+padding:20px;
+font-family:Arial;
+background:linear-gradient(135deg,#101c40,#252b70,#542b80);
+color:white;
+text-align:center;
+}
+.container{
+max-width:500px;
+margin:20px auto;
+padding:22px;
+background:#ffffff18;
+border-radius:22px;
+}
+h1{color:#ffd700;font-size:34px}
+.subtitle{color:#ddd}
+.stats{
+display:flex;
+justify-content:space-around;
+gap:10px;
+margin:20px 0;
+}
+.stat{
+background:#ffffff20;
+padding:12px;
+border-radius:12px;
+flex:1;
+}
+.stat strong{
+display:block;
+color:#ffd700;
+font-size:22px;
+margin-top:5px;
+}
+#question{
+font-size:23px;
+line-height:1.6;
+margin:25px 0;
+}
+.answers{display:grid;gap:12px}
+button{
+border:0;
+border-radius:12px;
+padding:15px;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+}
+.answer{background:white;color:#20204f}
+.main-btn{
+background:#ffd700;
+color:#20204f;
+width:100%;
+margin-top:15px;
+}
+.hidden{display:none}
+#message{
+font-size:20px;
+margin:20px 0;
+min-height:30px;
+font-weight:bold;
+}
+.footer{
+margin-top:25px;
+color:#ddd;
+font-size:13px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🏆 تحدي الأبطال</h1>
+<p class="subtitle">اختبر ذكاءك وتحدى أصدقاءك!</p>
+
+<div class="stats">
+<div class="stat">النقاط<strong id="score">0</strong></div>
+<div class="stat">المستوى<strong id="level">1</strong></div>
+<div class="stat">السؤال<strong id="number">1</strong></div>
+</div>
+
+<div id="game">
+<h2 id="question">استعد للتحدي!</h2>
+<div class="answers" id="answers"></div>
+<div id="message"></div>
+<button class="main-btn hidden" id="next" onclick="nextQuestion()">السؤال التالي</button>
+</div>
+
+<div id="result" class="hidden">
+<h2>🎉 انتهى التحدي!</h2>
+<h2>نتيجتك:</h2>
+<h1 id="finalScore">0</h1>
+<p id="finalMessage"></p>
+<button class="main-btn" onclick="restartGame()">العب مرة أخرى 🔄</button>
+</div>
+
+<div class="footer">تحدي الأبطال © 2026</div>
+</div>
+
+<script>
+const questions=[
+{q:"ما هو أكبر كوكب في المجموعة الشمسية؟",a:["الأرض","المشتري","المريخ","الزهرة"],c:1},
+{q:"كم عدد أيام الأسبوع؟",a:["5 أيام","6 أيام","7 أيام","8 أيام"],c:2},
+{q:"ما هو الحيوان المعروف بلقب ملك الغابة؟",a:["الفيل","الأسد","النمر","الحصان"],c:1},
+{q:"ما عاصمة مصر؟",a:["الإسكندرية","الأقصر","القاهرة","أسوان"],c:2},
+{q:"كم يساوي 9 × 8 ؟",a:["64","72","81","89"],c:1},
+{q:"ما هو الكوكب الذي نعيش عليه؟",a:["المريخ","زحل","الأرض","عطارد"],c:2},
+{q:"ما هو أسرع حيوان بري؟",a:["الفهد","الأسد","الذئب","الحصان"],c:0},
+{q:"كم عدد حروف اللغة العربية؟",a:["26","28","29","30"],c:1},
+{q:"ما هو لون الشمس في الرسومات المدرسية؟",a:["الأزرق","الأخضر","الأصفر","البنفسجي"],c:2},
+{q:"ما هو العضو المسؤول عن ضخ الدم في جسم الإنسان؟",a:["المعدة","القلب","الرئة","الكبد"],c:1}
+];
+
+let current=0;
+let score=0;
+let level=1;
+let answered=false;
+
+function showQuestion(){
+answered=false;
+document.getElementById("message").innerText="";
+document.getElementById("next").classList.add("hidden");
+document.getElementById("question").innerText=questions[current].q;
+document.getElementById("number").innerText=current+1;
+document.getElementById("level").innerText=level;
+const box=document.getElementById("answers");
+box.innerHTML="";
+questions[current].a.forEach((answer,index)=>{
+const btn=document.createElement("button");
+btn.className="answer";
+btn.innerText=answer;
+btn.onclick=()=>checkAnswer(index);
+box.appendChild(btn);
+});
+}
+
+function checkAnswer(index){
+if(answered)return;
+answered=true;
+const correct=questions[current].c;
+const buttons=document.querySelectorAll(".answer");
+buttons.forEach((btn,i)=>{
+btn.disabled=true;
+if(i===correct){
+btn.style.background="#37d67a";
+btn.style.color="#102b20";
+}
+});
+if(index===correct){
+score+=10;
+document.getElementById("message").innerText="🌟 إجابة صحيحة! أحسنت يا بطل!";
+}else{
+document.getElementById("message").innerText="💪 إجابة غير صحيحة، حاول في السؤال القادم!";
+}
+document.getElementById("score").innerText=score;
+document.getElementById("next").classList.remove("hidden");
+}
+
+function nextQuestion(){
+current++;
+if(current%3===0)level++;
+if(current>=questions.length){
+document.getElementById("game").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+document.getElementById("finalScore").innerText=score+" نقطة";
+let msg="";
+if(score===100)msg="🏆 أنت بطل الأبطال!";
+else if(score>=70)msg="🥇 ممتاز! أنت بطل مميز!";
+else if(score>=40)msg="👏 جيد جداً! استمر في التحدي!";
+else msg="💪 لا تستسلم! حاول مرة أخرى!";
+document.getElementById("finalMessage").innerText=msg;
+return;
+}
+showQuestion();
+}
+
+function restartGame(){
+current=0;
+score=0;
+level=1;
+document.getElementById("score").innerText=0;
+document.getElementById("game").classList.remove("hidden");
+document.getElementById("result").classList.add("hidden");
+showQuestion();
+}
+showQuestion();
+</script>
+</body>
+</html>
